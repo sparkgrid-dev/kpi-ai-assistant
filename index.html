@@ -10,7 +10,6 @@
 <meta property="og:image" content="img/dashboard_en.jpg">
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
-<link rel="preload" as="image" href="img/dashboard_en.jpg">
 <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -108,28 +107,182 @@ h2 em::after,h1 em::after{content:"";position:absolute;left:-2%;right:-2%;bottom
 .proof span{display:flex;align-items:center;gap:8px}
 .proof i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
 
-/* 3D stage (solid drawing + staging) */
-.stage{position:relative;perspective:1800px;height:min(520px,40vw)}
-.stage .tilt{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-9deg) rotateX(4deg);transition:transform 900ms var(--out)}
-.shot{position:absolute;left:0;top:8%;width:112%;border-radius:22px;overflow:hidden;transform:translateZ(0);box-shadow:0 50px 100px -30px rgba(0,0,0,.85),0 0 0 1px rgba(160,200,255,.18),0 0 80px -10px rgba(59,130,246,.35)}
-.shot img{width:100%}
-.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 30%,transparent 70%,rgba(46,230,197,.08));mix-blend-mode:screen}
-.chip{position:absolute;display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:18px;font-size:14px;white-space:nowrap;transform-style:preserve-3d}
-.chip strong{font:600 22px/1 var(--display)}
-.chip small{display:block;color:var(--ink2);font-size:12px;margin-top:3px}
-.chip-a{left:-6%;top:2%;transform:translateZ(120px)}
-.chip-b{right:-4%;top:46%;transform:translateZ(170px)}
-.chip-c{left:-8%;top:66%;transform:translateZ(90px)}
-.chip .float{display:flex;align-items:center;gap:12px}
-.ring{--p:95;width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.08) 0);display:grid;place-items:center}
-.ring::after{content:"";width:34px;height:34px;border-radius:50%;background:#0d1830}
-.dot{width:12px;height:12px;border-radius:50%}
-/* moving in arcs: each chip bobs on a curved path, not a straight line */
-@keyframes arcA{0%,100%{translate:0 0}25%{translate:10px -12px}50%{translate:22px 0}75%{translate:10px 10px}}
-@keyframes arcB{0%,100%{translate:0 0}25%{translate:-12px 10px}50%{translate:-20px -4px}75%{translate:-6px -14px}}
-.chip-a .float{animation:arcA 9s var(--ease) infinite}
-.chip-b .float{animation:arcB 11s var(--ease) infinite}
-.chip-c .float{animation:arcA 13s var(--ease) infinite reverse}
+/* ---------- hero console: a working mini version of the app that tours its features ---------- */
+.stage{position:relative;perspective:1600px}
+.console{--mx:50%;--my:30%;position:relative;border-radius:26px;padding:0;overflow:hidden;transform-style:preserve-3d;transform:rotateY(-5deg) rotateX(3deg);transition:transform 900ms var(--out);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 60px 120px -40px rgba(0,0,0,.9),0 0 0 1px rgba(160,200,255,.14),0 0 90px -20px rgba(59,130,246,.35)}
+.console::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(420px 300px at var(--mx) var(--my),rgba(46,230,197,.10),transparent 70%)}
+.console>*{position:relative;z-index:1}
+.console[dir=rtl]{font-family:var(--ar)}
+.console[dir=rtl] button,.console[dir=rtl] input{font-family:var(--ar)}
+/* window bar */
+.c-bar{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--edge);background:rgba(6,12,28,.35)}
+.c-dots{display:flex;gap:6px;flex:none}.c-dots i{width:10px;height:10px;border-radius:50%;background:#33415c}.c-dots i:first-child{background:#ff5f57}.c-dots i:nth-child(2){background:#febc2e}.c-dots i:nth-child(3){background:#28c840}
+.c-title{font:600 13px/1 var(--body);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.console[dir=rtl] .c-title{font-family:var(--ar)}
+.c-safe{flex:none;display:flex;align-items:center;gap:6px;margin-inline-start:auto;padding:5px 9px;border-radius:999px;font-size:11.5px;color:var(--green);background:rgba(61,220,132,.08);border:1px solid rgba(61,220,132,.22);white-space:nowrap}
+.c-safe svg{width:12px;height:12px}
+.c-lang{flex:none;display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--edge)}
+.c-lang button{min-width:38px;min-height:30px;padding:0 9px;border-radius:999px;font:700 12px/1 var(--body);color:var(--ink2);transition:background var(--snap),color var(--snap)}
+.c-lang button[aria-pressed=true]{background:var(--teal);color:#03121b}
+.c-lang button[data-l=ar]{font-family:var(--ar)}
+/* KPI strip */
+.c-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px 14px 2px}
+.kpi{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:15px;background:rgba(255,255,255,.035);border:1px solid var(--edge);min-width:0}
+.kpi b{display:block;font:600 20px/1 var(--display);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.kpi small{display:block;font-size:11.5px;line-height:1.25;color:var(--ink2);margin-top:4px}
+.kpi>div{min-width:0}
+.k-ring{flex:none;width:36px;height:36px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p,0)*1%),rgba(255,255,255,.08) 0);display:grid;place-items:center;transition:--p 1.4s var(--out)}
+.k-ring::after{content:"";width:26px;height:26px;border-radius:50%;background:#0e1a33}
+.k-ico{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font:700 15px/1 var(--body)}
+.k-ico.ok{background:rgba(61,220,132,.12);color:var(--green)}.k-ico.warn{background:rgba(255,138,101,.12);color:var(--coral)}
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+/* feature tour rail */
+.c-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:10px 14px 0}
+.tstep{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 6px;border-radius:11px;font:600 12px/1.1 var(--body);color:var(--ink2);
+  background:rgba(255,255,255,.035);border:1px solid var(--edge);overflow:hidden;transition:color var(--snap),background var(--snap),border-color var(--snap),transform var(--quick) var(--spring)}
+.tstep:hover{color:var(--ink);background:rgba(255,255,255,.07);transform:translateY(-1px)}
+.tstep[aria-pressed=true]{color:var(--ink);border-color:rgba(46,230,197,.55);background:rgba(46,230,197,.10)}
+.tstep svg{flex:none;width:14px;height:14px}
+.tstep .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tstep[data-s=ar] .l{font-family:var(--ar)}
+.tstep .bar{position:absolute;inset-inline-start:0;bottom:0;height:2px;width:0;background:var(--teal)}
+.tstep[aria-pressed=true].run .bar{animation:askbar var(--dwell,7.5s) linear forwards}
+@keyframes askbar{to{width:100%}}
+/* body: assistant | chart */
+.c-body{display:grid;grid-template-columns:.86fr 1.14fr;gap:12px;padding:10px 14px 14px}
+.c-chat{display:flex;flex-direction:column;gap:9px;min-width:0}
+.c-orbrow{display:flex;align-items:center;gap:11px}
+.face{position:relative;flex:none;width:46px;height:46px;border-radius:50%}
+.face img{width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+.face::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;transition:border-color var(--quick)}
+.face.talk::before{border-color:rgba(46,230,197,.7);animation:orbpulse 1.1s var(--out) infinite}
+.face.listen::before{border-color:rgba(255,93,108,.8);animation:orbpulse .9s var(--out) infinite}
+@keyframes orbpulse{0%{transform:scale(.94);opacity:1}100%{transform:scale(1.28);opacity:0}}
+.face .wave{position:absolute;inset-inline-end:-4px;bottom:-3px;display:flex;align-items:center;gap:2px;height:16px;padding:0 4px;border-radius:8px;background:#0c1730;border:1px solid var(--edge2);opacity:0;transition:opacity var(--quick)}
+.face.talk .wave{opacity:1}
+.face .wave i{width:2.5px;height:4px;border-radius:2px;background:var(--teal);animation:wv .9s var(--ease) infinite}
+.face .wave i:nth-child(2){animation-delay:.15s}.face .wave i:nth-child(3){animation-delay:.3s}.face .wave i:nth-child(4){animation-delay:.45s}
+@keyframes wv{0%,100%{height:3px}50%{height:11px}}
+.c-who{min-width:0}.c-who b{display:block;font:600 14px/1.2 var(--body)}
+.c-who small{display:flex;align-items:center;gap:6px;color:var(--ink3);font-size:12px}
+.c-who small::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+.c-who small[data-st=listen]{color:var(--red)}.c-who small[data-st=listen]::before{background:var(--red)}
+.c-who small[data-st=talk]{color:var(--teal)}.c-who small[data-st=talk]::before{background:var(--teal)}
+.console[dir=rtl] .c-who b{font-family:var(--ar)}
+.msgs{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;height:186px;overflow:hidden;mask-image:linear-gradient(to bottom,transparent,#000 20%)}
+.msg{max-width:94%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;unicode-bidi:plaintext;animation:msgin 420ms var(--spring) both}
+.msg.q{align-self:flex-end;background:linear-gradient(180deg,#3d86ff,#2e6be0);color:#fff;border-end-end-radius:4px}
+.msg.q .via{display:inline-flex;align-items:center;gap:4px;margin-inline-end:6px;font-size:11px;opacity:.8}
+.msg.a{align-self:flex-start;background:rgba(255,255,255,.06);border:1px solid var(--edge);color:var(--ink);border-end-start-radius:4px}
+.msg.a b{color:var(--teal);font-weight:700}
+@keyframes msgin{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.typing{display:inline-flex;gap:4px;padding:4px 2px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:td 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes td{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+/* ask box: type a question or press the mic */
+.c-input{display:flex;align-items:center;gap:6px;padding:5px;border-radius:14px;background:rgba(4,10,24,.55);border:1px solid var(--edge2);transition:border-color var(--snap),box-shadow var(--snap)}
+.c-input:focus-within{border-color:rgba(46,230,197,.6);box-shadow:0 0 0 3px rgba(46,230,197,.12)}
+.c-input input{flex:1;min-width:0;height:34px;padding:0 8px;background:none;border:0;outline:0;color:var(--ink);font:500 13.5px var(--body)}
+.c-input input::placeholder{color:var(--ink3)}
+.c-input .lw{display:none;flex:1;align-items:center;gap:3px;height:34px;padding:0 8px}
+.c-input.listening input{display:none}.c-input.listening .lw{display:flex}
+.c-input .lw i{width:3px;height:6px;border-radius:2px;background:var(--red);animation:wv .7s var(--ease) infinite}
+.c-input .lw i:nth-child(odd){animation-duration:.55s}.c-input .lw i:nth-child(3n){animation-delay:.2s}
+.c-input .lw span{margin-inline-start:6px;font-size:12px;color:var(--ink2)}
+.ibtn{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--ink2);background:rgba(255,255,255,.06);transition:background var(--snap),color var(--snap),transform var(--quick) var(--spring)}
+.ibtn:hover{color:var(--ink);background:rgba(255,255,255,.12);transform:scale(1.06)}
+.ibtn svg{width:16px;height:16px}
+.ibtn.send{background:var(--teal);color:#03121b}
+.console[dir=rtl] .ibtn.send svg{transform:scaleX(-1)}
+.c-input.listening .mic{background:var(--red);color:#fff;animation:micp 1s var(--out) infinite}
+@keyframes micp{0%{box-shadow:0 0 0 0 rgba(255,93,108,.55)}100%{box-shadow:0 0 0 10px rgba(255,93,108,0)}}
+.c-try{display:flex;flex-wrap:wrap;gap:6px}
+.c-try button{min-height:28px;padding:0 10px;border-radius:999px;font-size:11.5px;color:var(--ink2);background:rgba(255,255,255,.04);border:1px solid var(--edge);transition:color var(--snap),background var(--snap)}
+.c-try button:hover{color:var(--ink);background:rgba(255,255,255,.09)}
+/* chart */
+.c-chart{position:relative;padding:14px 14px 12px;border-radius:18px;background:rgba(4,10,24,.45);border:1px solid var(--edge);min-width:0;overflow:hidden}
+.c-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.c-head b{font:600 14px/1.2 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.console[dir=rtl] .c-head b{font-family:var(--ar)}
+.c-head span{flex:none;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink3)}
+.c-head span::before{content:"";width:10px;border-top:1.5px dashed rgba(255,255,255,.45)}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,41%) 1fr 56px;align-items:center;gap:9px;height:36px;overflow:hidden;padding:0 4px;margin:0 -4px;border-radius:9px;
+  transition:opacity var(--quick),height 500ms var(--out),filter var(--quick),background var(--snap);cursor:pointer}
+.row:hover{background:rgba(255,255,255,.045)}
+.row.gone{height:0;opacity:0;pointer-events:none}
+.row .lbl{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color var(--quick)}
+.row .trk{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.05)}
+.row .trk::after{content:"";position:absolute;inset-inline-start:80%;top:-5px;bottom:-5px;border-inline-start:1.5px dashed rgba(255,255,255,.4)}
+.row .fill{display:block;height:100%;width:0;border-radius:6px;background:var(--c);box-shadow:0 0 14px -2px var(--c);transition:width 900ms var(--out),background var(--quick)}
+.row .val{font:600 13px/1 var(--body);font-variant-numeric:tabular-nums;text-align:end;color:var(--ink);white-space:nowrap}
+.row .val i{font-style:normal;font-size:10px;margin-inline-start:3px;color:var(--ink3)}
+.rows.focusing .row:not(.focus){opacity:.32;filter:saturate(.4)}
+.row.focus .lbl,.row:hover .lbl{color:var(--ink)}
+.row.focus .trk{box-shadow:0 0 0 4px rgba(255,138,101,.10)}
+.c-foot{margin-top:6px;font-size:11px;color:var(--ink3)}
+.callout{position:absolute;z-index:3;padding:6px 10px;border-radius:10px;font:700 12px/1 var(--body);color:#2a0d05;background:var(--coral);box-shadow:0 10px 24px -8px rgba(255,138,101,.7);
+  opacity:0;transform:translateY(6px) scale(.9);transition:opacity var(--quick),transform var(--quick) var(--spring);pointer-events:none;white-space:nowrap}
+.callout.on{opacity:1;transform:none}
+.callout::after{content:"";position:absolute;top:100%;inset-inline-start:16px;border:6px solid transparent;border-top-color:var(--coral)}
+/* pretend pointer used by the tour */
+.cursor{position:absolute;z-index:6;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 4px rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.5);
+  opacity:0;transition:left 900ms var(--ease),top 900ms var(--ease),opacity 200ms,transform 160ms;pointer-events:none}
+.cursor.on{opacity:1}.cursor.tap{transform:scale(.7)}
+.cursor.tap::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #fff;animation:tapring 500ms var(--out) forwards}
+@keyframes tapring{from{transform:scale(.6);opacity:1}to{transform:scale(2.2);opacity:0}}
+/* overlays inside the chart: upload, drill-down, report */
+.ov{position:absolute;inset:8px;z-index:4;border-radius:14px;opacity:0;pointer-events:none;transition:opacity 300ms,transform 500ms var(--spring)}
+.ov.on{opacity:1;pointer-events:auto;transform:none}
+.upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;background:rgba(8,16,34,.94);border:1.5px dashed rgba(46,230,197,.45);transform:scale(.97)}
+.upload .hint{font-size:12.5px;color:var(--ink2)}
+.xfile{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#10203f;border:1px solid var(--edge2);box-shadow:0 14px 30px -10px rgba(0,0,0,.7);transform:translateY(-40px) rotate(-6deg);opacity:0;transition:transform 700ms var(--spring),opacity 300ms}
+.upload.drop .xfile{transform:none;opacity:1}
+.xfile .x{width:30px;height:34px;border-radius:6px;display:grid;place-items:center;background:#1d7a45;color:#fff;font:800 11px/1 var(--body)}
+.xfile b{display:block;font-size:13px;direction:ltr}.xfile small{font-size:11px;color:var(--ink3)}
+.up-prog{width:min(220px,80%);height:5px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.up-prog i{display:block;height:100%;width:0;background:var(--teal);transition:width 1.5s var(--ease)}
+.drill{display:flex;flex-direction:column;padding:12px;background:linear-gradient(160deg,rgba(26,44,84,.98),rgba(10,20,42,.98));border:1px solid var(--edge2);box-shadow:0 20px 40px -10px rgba(0,0,0,.7);transform:translateX(30px)}
+.console[dir=rtl] .drill{transform:translateX(-30px)}
+.drill.on{transform:none}
+.dr-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dr-head b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dr-head span{flex:none;font:600 13px var(--body);color:var(--ink2);direction:ltr}
+.dr-x{flex:none;margin-inline-start:auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--ink2);background:rgba(255,255,255,.06)}
+.dr-x:hover{color:var(--ink);background:rgba(255,255,255,.12)}
+.dr-list{display:flex;flex-direction:column;gap:6px}
+.dr-item{display:grid;grid-template-columns:22px minmax(0,1fr) 54px;align-items:center;gap:8px;padding:8px 9px;border-radius:10px;background:rgba(255,255,255,.04);opacity:0;transform:translateY(6px);transition:opacity 300ms,transform 400ms var(--spring)}
+.drill.on .dr-item{opacity:1;transform:none}
+.drill.on .dr-item:nth-child(2){transition-delay:90ms}.drill.on .dr-item:nth-child(3){transition-delay:180ms}
+.dr-item .st{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:800}
+.dr-item .st.ok{background:rgba(61,220,132,.14);color:var(--green)}.dr-item .st.off{background:rgba(255,138,101,.14);color:var(--coral)}.dr-item .st.near{background:rgba(245,183,59,.14);color:var(--gold)}
+.dr-item .n{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr-item .mb{display:block;height:3px;margin-top:5px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}.dr-item .mb i{display:block;height:100%;background:var(--c)}
+.dr-item .v{font:600 12.5px var(--body);text-align:end;font-variant-numeric:tabular-nums;direction:ltr}
+.dr-foot{margin-top:auto;padding-top:8px;font-size:11.5px;color:var(--ink2)}
+.report{inset:auto 8px 8px 8px;padding:12px;background:linear-gradient(160deg,rgba(28,46,86,.98),rgba(10,20,42,.98));border:1px solid var(--edge2);box-shadow:0 20px 40px -10px rgba(0,0,0,.7);transform:translateY(40px)}
+.fmts{display:flex;gap:6px;margin-bottom:10px}
+.fmt{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:30px;border-radius:9px;font:700 11.5px var(--body);color:var(--ink2);background:rgba(255,255,255,.05);border:1px solid var(--edge);transition:all var(--snap)}
+.fmt i{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font:800 9px/1 var(--body);font-style:normal;color:#fff}
+.fmt[data-f=pptx] i{background:#d24726}.fmt[data-f=docx] i{background:#2b579a}.fmt[data-f=pdf] i{background:#c62f2f}
+.fmt.on{color:var(--ink);border-color:rgba(46,230,197,.55);background:rgba(46,230,197,.10)}
+.slides{display:flex;gap:8px;margin-bottom:10px}
+.slide{flex:1 1 0;min-width:0;height:54px;border-radius:6px;background:#0b1530;border:1px solid var(--edge);padding:5px;display:flex;flex-direction:column;gap:3px;opacity:0;transform:translateY(8px) rotate(-2deg);transition:opacity 300ms,transform 420ms var(--spring)}
+.slide.on{opacity:1;transform:none}
+.slide i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}.slide i:first-child{width:60%;background:var(--teal);height:4px}
+.slide em{flex:1;border-radius:4px;background:linear-gradient(90deg,rgba(59,130,246,.55) 0 40%,rgba(245,183,59,.6) 40% 62%,rgba(46,230,197,.55) 62%);opacity:.8}
+.slide:nth-child(2) em{background:conic-gradient(from 30deg,var(--teal) 0 35%,var(--blue) 0 62%,var(--gold) 0 80%,var(--coral) 0);border-radius:50%;flex:none;width:28px;height:28px;align-self:center}
+.slide:nth-child(3) em{background:repeating-linear-gradient(180deg,rgba(255,255,255,.18) 0 3px,transparent 3px 7px)}
+.rp-line{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink2)}
+.rp-line b{color:var(--ink);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;direction:ltr;unicode-bidi:isolate}
+.rp-prog{flex:1;min-width:30px;height:5px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.rp-prog i{display:block;height:100%;width:0;background:var(--teal);transition:width 1.6s var(--ease)}
+.rp-ok{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#04210f;font-size:12px;font-weight:800;transform:scale(0);transition:transform 400ms var(--spring)}
+.rp-ok.on{transform:scale(1)}
+.rp-design{margin-top:8px;font-size:11.5px;color:var(--ink3)}
+/* tooltip for clipped labels */
+.ctip{position:fixed;z-index:60;padding:8px 11px;border-radius:10px;background:#0f1d3a;border:1px solid var(--edge2);font-size:12.5px;color:var(--ink);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity 120ms,transform 120ms;box-shadow:0 12px 30px -10px rgba(0,0,0,.8);max-width:260px}
+.ctip.on{opacity:1;transform:none}.ctip small{display:block;color:var(--ink2);margin-top:2px}
+.c-hint{display:flex;align-items:center;gap:8px;margin-top:12px;justify-content:center;font-size:13px;color:var(--ink3)}
+.c-hint i{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
 .live{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(255,93,108,.6);animation:ping 1.8s var(--out) infinite}
 @keyframes ping{70%{box-shadow:0 0 0 10px rgba(255,93,108,0)}100%{box-shadow:0 0 0 0 rgba(255,93,108,0)}}
 
@@ -311,7 +464,8 @@ footer a:hover{color:var(--ink)}
 /* ---------- responsive ---------- */
 @media (max-width:1020px){
   .hero .grid,.lang-wrap,.designs,.checker,.price,.sec-wrap{grid-template-columns:1fr}
-  .stage{height:62vw;margin-top:20px}
+  .stage{margin-top:20px}
+  .console{transform:none}
   .t1{grid-column:span 6;grid-template-columns:1fr}.t2,.t3,.t4,.t5,.t6{grid-column:span 3}
   .price .r{border-left:0;border-top:1px solid var(--edge)}
   .nav ul{display:none}
@@ -326,12 +480,13 @@ footer a:hover{color:var(--ink)}
   .t2,.t3,.t4,.t5,.t6{grid-column:span 6}
   .sec-cards{grid-template-columns:1fr}
   .lane{grid-template-columns:1fr;justify-items:start}.wire{width:2px;height:18px;margin-left:24px}
-  .stage{height:auto;padding:34px 0 30px;margin-top:8px}
-  .stage .tilt{position:relative;transform:rotateX(6deg)!important}
-  .shot{position:relative;left:0;top:0;width:100%}
-  .chip{padding:8px 12px;font-size:11px;border-radius:14px}.chip strong{font-size:16px}.chip small{font-size:10px}
-  .chip-a{left:-2%;top:0}.chip-b{right:-2%;top:auto;bottom:0}.chip-c{display:none}
-  .ring{width:34px;height:34px}.ring::after{width:24px;height:24px}
+  .stage{margin-top:8px}
+  .c-body{grid-template-columns:1fr}
+  .c-kpis{gap:6px;padding:12px 12px 2px}.kpi{padding:8px;gap:7px}.kpi b{font-size:17px}.k-ring,.k-ico{width:30px;height:30px}.k-ring::after{width:21px;height:21px}
+  .c-bar{padding:10px 12px}.c-safe span{display:none}
+  .c-steps{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 12px 0}.tstep{min-height:40px}
+  .msgs{height:150px}
+  .c-chart{min-height:280px}
   .price .l,.price .r{padding:30px}.amount{font-size:84px}
   .dock{display:flex}
   .logo small{display:none}
@@ -375,13 +530,67 @@ footer a:hover{color:var(--ink)}
       </div>
       <div class="proof rv" style="--i:4"><span><i></i>Runs offline with local AI</span><span><i></i>English + العربية</span><span><i></i>5 export designs</span></div>
     </div>
-    <div class="stage rv" style="--i:2" id="stage" aria-label="Dashboard preview">
-      <div class="tilt" id="tilt">
-        <div class="shot"><img src="img/dashboard_en.jpg" width="2400" height="1142" alt="KPI AI Assistant dashboard with pillar rings, period bars and the assistant panel"></div>
-        <div class="chip chip-a glass"><div class="float"><div class="ring" style="--p:95"></div><div><strong data-count="95.1" data-dec="1">0</strong><strong>%</strong><small>Overall achievement</small></div></div></div>
-        <div class="chip chip-b glass"><div class="float"><span class="dot" style="background:var(--red);box-shadow:0 0 12px var(--red)"></span><div><b>Budget utilization</b><small>63.7% · Critical · flagged for you</small></div></div></div>
-        <div class="chip chip-c glass"><div class="float"><span class="live"></span><div><b>“Which pillar is lowest?”</b><small>Human Resources, 83.2%. Want a report?</small></div></div></div>
+    <div class="stage rv" style="--i:2" id="stage">
+      <div class="console glass" id="console" dir="ltr" lang="en" aria-label="Try the assistant: a working preview with sample data">
+        <div class="c-bar">
+          <span class="c-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="c-title" data-t="title">KPI AI Assistant · Sample data</span>
+          <span class="c-safe" title="Files and chats are encrypted on your PC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-t="safe">On this PC · encrypted</span></span>
+          <span class="c-lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="ar" aria-pressed="false" lang="ar">ع</button></span>
+        </div>
+        <div class="c-kpis">
+          <div class="kpi"><span class="k-ring" id="kRing" aria-hidden="true"></span><div><b><span id="kOverall">0</span>%</b><small data-t="k1">Overall achievement</small></div></div>
+          <div class="kpi"><span class="k-ico ok" aria-hidden="true">✓</span><div><b><span id="kOn">0</span><small style="display:inline;font-size:13px;color:var(--ink3)"> / 21</small></b><small data-t="k2">KPIs on target</small></div></div>
+          <div class="kpi"><span class="k-ico warn" aria-hidden="true">!</span><div><b id="kOff">0</b><small data-t="k3">Need attention</small></div></div>
+        </div>
+        <div class="c-steps" id="steps" role="group" aria-label="Feature tour">
+          <button type="button" class="tstep" data-s="upload" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg><span class="l" data-t="s_upload">Upload</span><span class="bar"></span></button>
+          <button type="button" class="tstep" data-s="voice" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="l" data-t="s_voice">Ask aloud</span><span class="bar"></span></button>
+          <button type="button" class="tstep" data-s="drill" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg><span class="l" data-t="s_drill">Drill down</span><span class="bar"></span></button>
+          <button type="button" class="tstep" data-s="per" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span class="l" data-t="s_per">Periods</span><span class="bar"></span></button>
+          <button type="button" class="tstep" data-s="rep" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg><span class="l" data-t="s_rep">Report</span><span class="bar"></span></button>
+          <button type="button" class="tstep" data-s="ar" aria-pressed="false" lang="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="l">العربية</span><span class="bar"></span></button>
+        </div>
+        <div class="c-body">
+          <div class="c-chat">
+            <div class="c-orbrow">
+              <div class="face" id="face"><img src="img/avatar_face.jpg" width="128" height="128" alt=""><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+              <div class="c-who"><b data-t="who">Your KPI assistant</b><small id="status" data-st="ready">Ready</small></div>
+            </div>
+            <div class="msgs" id="msgs" aria-live="polite"></div>
+            <form class="c-input" id="askForm" autocomplete="off">
+              <input id="askIn" type="text" maxlength="80" aria-label="Ask about the sample KPIs" placeholder="Ask about the sample KPIs…">
+              <span class="lw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span data-t="listening">Listening…</span></span>
+              <button type="button" class="ibtn mic" id="micBtn" aria-label="Ask out loud (demo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+              <button type="submit" class="ibtn send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </form>
+          </div>
+          <div class="c-chart" id="chart">
+            <div class="c-head"><b id="chartTitle">Pillar performance</b><span data-t="target">Target 100%</span></div>
+            <div class="rows" id="rows"></div>
+            <div class="c-foot" data-t="foot">Click any bar to see its KPIs</div>
+            <div class="callout" id="callout"></div>
+            <div class="cursor" id="cursor" aria-hidden="true"></div>
+            <div class="ov upload" id="upload" aria-hidden="true">
+              <div class="xfile"><span class="x">XLSX</span><div><b>KPI_2026.xlsx</b><small data-t="fileMeta">2 sheets · 21 KPIs</small></div></div>
+              <span class="up-prog"><i id="upProg"></i></span>
+              <span class="hint" id="upHint">Drop your Excel file</span>
+            </div>
+            <div class="ov drill" id="drill">
+              <div class="dr-head"><b id="drName"></b><span id="drVal"></span><button type="button" class="dr-x" id="drX" aria-label="Close">✕</button></div>
+              <div class="dr-list" id="drList"></div>
+              <div class="dr-foot" id="drFoot"></div>
+            </div>
+            <div class="ov report" id="report" aria-hidden="true">
+              <div class="fmts"><span class="fmt" data-f="pptx"><i>P</i>PowerPoint</span><span class="fmt" data-f="docx"><i>W</i>Word</span><span class="fmt" data-f="pdf"><i>A</i>PDF</span></div>
+              <div class="slides"><div class="slide"><i></i><i></i><em></em></div><div class="slide"><i></i><em></em></div><div class="slide"><i></i><i></i><em></em></div></div>
+              <div class="rp-line"><b id="rpName">Q4 board report.pptx</b><span class="rp-prog"><i id="rpProg"></i></span><span class="rp-ok" id="rpOk">✓</span></div>
+              <div class="rp-design" id="rpDesign">Design: Midnight Glass · 1 of 5</div>
+            </div>
+          </div>
+        </div>
       </div>
+      <p class="c-hint"><i aria-hidden="true"></i><span>Pick a feature above, or type your own question. Sample data.</span></p>
     </div>
   </div>
 </section>
@@ -645,13 +854,253 @@ document.querySelectorAll(".btn").forEach(b => {
   });
 });
 
-/* 3D tilt follows the pointer along an arc, with follow-through easing */
-const stage = document.getElementById("stage"), tilt = document.getElementById("tilt");
-if (!reduce && matchMedia("(hover:hover)").matches) {
-  stage.addEventListener("pointermove", e => { const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    tilt.style.transform = `rotateY(${-9 + x * 12}deg) rotateX(${4 - y * 8}deg) translateZ(${Math.abs(x) * 20}px)`; });
-  stage.addEventListener("pointerleave", () => tilt.style.transform = "");
-}
+/* ---------- hero console: a guided tour of the real features, and a box to ask your own question ---------- */
+(() => {
+  const $ = id => document.getElementById(id);
+  const con = $("console"), stage = $("stage"), rowsEl = $("rows"), msgs = $("msgs"), face = $("face"), status = $("status");
+  const steps = [...document.querySelectorAll(".tstep")], form = $("askForm"), input = $("askIn");
+  const T = {
+    en: { title: "KPI AI Assistant · Sample data", safe: "On this PC · encrypted", k1: "Overall achievement", k2: "KPIs on target", k3: "Need attention",
+      s_upload: "Upload", s_voice: "Ask aloud", s_drill: "Drill down", s_per: "Periods", s_rep: "Report",
+      who: "Your KPI assistant", ready: "Ready", listen: "Listening…", talk: "Speaking…", listening: "Listening…", ph: "Ask about the sample KPIs…",
+      target: "Target 100%", foot: "Click any bar to see its KPIs", pillars: "Pillar performance", periods: "Achievement by period", below: "pts below target",
+      fileMeta: "2 sheets · 21 KPIs", drop: "Drop your Excel file", reading: "Reading sheets, targets and owners…", found: "21 KPIs · 6 pillars · 4 periods found",
+      P: ["Gov. Services", "Sustainability", "Data & Digital", "Procurement", "Finance", "Human Resources"],
+      PF: ["Government Services", "Sustainability", "Data & Digital Technology", "Government Procurement", "Finance", "Human Resources"],
+      R: ["Monthly", "Quarterly", "Semi-annual", "Annual"],
+      K: [["Digital service adoption", "Customer satisfaction", "Service completion time"], ["Energy use reduction", "Recycling rate", "Water savings"], ["Systems uptime", "Data quality score", "Cloud migration"],
+          ["Local content share", "Tender cycle time", "Contract compliance"], ["Budget utilization", "Revenue collection", "Cost per transaction"], ["Training hours per employee", "Employee engagement", "Staff turnover"]],
+      keyK: (n, off) => `3 key KPIs · ${off ? off + " below target" : "all on target"}`,
+      q_low: "Which pillar is lowest?", q_per: "Compare the periods", q_rep: "Make a board report for Q4", q_drill: "Show me Human Resources",
+      a_up: "Loaded <b>KPI_2026.xlsx</b>: 21 KPIs across 6 pillars. 11 need attention. Ask me anything.",
+      a_low: "<b>Human Resources</b> is lowest at <b>83.2%</b>, 16.8 points below target. Want a report on it?",
+      a_drill: "In Human Resources, <b>Training hours per employee</b> is furthest behind at <b>75.0%</b>.",
+      a_per: "<b>Annual</b> leads at <b>97.1%</b>. <b>Monthly</b> is weakest at 88.0%, pulled down by budget utilization.",
+      a_rep: "Your board report is ready in <b>PowerPoint, Word and PDF</b>. Pick any of the 5 designs.",
+      a_best: "<b>Government Services</b> leads at <b>106.3%</b>, with all 3 key KPIs on target.",
+      a_pil: n => `Opening <b>${n}</b>. Here are its key KPIs.`,
+      a_none: "In the app I answer from <b>your own Excel file</b>. In this demo, try: <b>lowest pillar</b>, <b>finance</b>, <b>compare periods</b> or <b>make a report</b>.",
+      rp: "Q4 board report", design: "Design: Midnight Glass · 1 of 5", tipOn: "On target", tipNear: "Close to target", tipOff: "Below target", via: "voice" },
+    ar: { title: "مساعد مؤشرات الأداء · بيانات تجريبية", safe: "على جهازك · مشفّر", k1: "نسبة الإنجاز العامة", k2: "مؤشرات حققت المستهدف", k3: "تحتاج متابعة",
+      s_upload: "رفع الملف", s_voice: "اسأل بصوتك", s_drill: "التفاصيل", s_per: "الفترات", s_rep: "التقرير",
+      who: "مساعدك لمؤشرات الأداء", ready: "جاهز", listen: "أستمع…", talk: "يتحدث…", listening: "أستمع…", ph: "اسأل عن المؤشرات التجريبية…",
+      target: "المستهدف 100%", foot: "اضغط على أي محور لرؤية مؤشراته", pillars: "أداء المحاور", periods: "الإنجاز حسب الفترة", below: "نقطة دون المستهدف",
+      fileMeta: "ورقتان · 21 مؤشرًا", drop: "أفلت ملف Excel هنا", reading: "قراءة الأوراق والمستهدفات والمسؤولين…", found: "21 مؤشرًا · 6 محاور · 4 فترات",
+      P: ["الخدمات الحكومية", "الاستدامة", "البيانات والتقنية", "المشتريات", "المالية", "الموارد البشرية"],
+      PF: ["الخدمات الحكومية", "الاستدامة", "البيانات والتقنية الرقمية", "المشتريات الحكومية", "المالية", "الموارد البشرية"],
+      R: ["شهري", "ربع سنوي", "نصف سنوي", "سنوي"],
+      K: [["اعتماد الخدمات الرقمية", "رضا المتعاملين", "زمن إنجاز الخدمة"], ["خفض استهلاك الطاقة", "معدل إعادة التدوير", "توفير المياه"], ["جاهزية الأنظمة", "جودة البيانات", "الانتقال إلى السحابة"],
+          ["نسبة المحتوى المحلي", "مدة دورة المناقصات", "الالتزام بالعقود"], ["استخدام الميزانية", "تحصيل الإيرادات", "تكلفة المعاملة"], ["ساعات التدريب لكل موظف", "ارتباط الموظفين", "معدل دوران الموظفين"]],
+      keyK: (n, off) => `3 مؤشرات رئيسية · ${off ? off + " دون المستهدف" : "جميعها حققت المستهدف"}`,
+      q_low: "ما المحور الأقل أداءً؟", q_per: "قارن بين الفترات", q_rep: "أعد تقرير الربع الرابع لمجلس الإدارة", q_drill: "اعرض الموارد البشرية",
+      a_up: "تم تحميل <b>KPI_2026.xlsx</b>: 21 مؤشرًا في 6 محاور، منها 11 تحتاج متابعة. اسألني أي شيء.",
+      a_low: "<b>الموارد البشرية</b> هي الأقل بنسبة <b><bdi dir=ltr>83.2%</bdi></b>، أي 16.8 نقطة دون المستهدف. هل تريد تقريرًا عنها؟",
+      a_drill: "في الموارد البشرية، <b>ساعات التدريب لكل موظف</b> هو الأبعد عن المستهدف بنسبة <b><bdi dir=ltr>75.0%</bdi></b>.",
+      a_per: "<b>السنوي</b> في المقدمة بنسبة <b><bdi dir=ltr>97.1%</bdi></b>، و<b>الشهري</b> هو الأضعف بنسبة <bdi dir=ltr>88.0%</bdi> بسبب استخدام الميزانية.",
+      a_rep: "تقرير مجلس الإدارة جاهز بصيغ <b>PowerPoint وWord وPDF</b>، مع 5 تصاميم للاختيار.",
+      a_best: "<b>الخدمات الحكومية</b> في المقدمة بنسبة <b><bdi dir=ltr>106.3%</bdi></b>، وجميع مؤشراتها الرئيسية حققت المستهدف.",
+      a_pil: n => `هذه مؤشرات <b>${n}</b> الرئيسية.`,
+      a_none: "في التطبيق أجيب من <b>ملف Excel الخاص بك</b>. في هذا العرض جرّب: <b>المحور الأقل</b> أو <b>المالية</b> أو <b>قارن الفترات</b> أو <b>تقرير</b>.",
+      rp: "تقرير الربع الرابع", design: "التصميم: Midnight Glass · 1 من 5", tipOn: "حقق المستهدف", tipNear: "قريب من المستهدف", tipOff: "دون المستهدف", via: "صوت" }
+  };
+  const PV = [106.3, 103.5, 100.2, 91.4, 85.8, 83.2], RV = [88.0, 95.9, 95.0, 97.1];
+  const KV = [[112.4, 104.8, 101.6], [108.2, 101.0, 99.1], [101.3, 99.6, 98.9], [96.2, 88.7, 89.3], [63.7, 98.4, 95.3], [75.0, 95.3, 79.4]];
+  const DW = { upload: 7000, voice: 8800, drill: 8000, per: 7200, rep: 8600, ar: 8800 };
+  const ORDER = ["upload", "voice", "drill", "per", "rep", "ar"];
+  let lang = "en", mode = "pillars", timers = [], auto = null, autoIdx = 0, paused = false, visible = false, autoFlipped = false, shown = true, counted = false;
+
+  /* colour shows status (on target / close / below), never rank; ▲ • ▼ say the same for colour-blind readers */
+  const col = v => v >= 100 ? "var(--green)" : v >= 90 ? "var(--gold)" : "var(--coral)";
+  const mark = v => v >= 100 ? "▲" : v >= 90 ? "•" : "▼";
+  const cls = v => v >= 100 ? "ok" : v >= 90 ? "near" : "off";
+  const pct = v => Math.max(0, Math.min(1, (v - 60) / 50)) * 100;   /* scale 60–110 %, target line at 80 % of the track */
+  for (let i = 0; i < 6; i++) rowsEl.insertAdjacentHTML("beforeend", `<div class="row" data-i="${i}" role="button" tabindex="0"><span class="lbl"></span><span class="trk"><span class="fill"></span></span><span class="val"></span></div>`);
+  const rows = [...rowsEl.children];
+  function draw(empty) {
+    const t = T[lang], per = mode === "periods", vals = per ? RV : PV, names = per ? t.R : t.P;
+    $("chartTitle").textContent = per ? t.periods : t.pillars;
+    rows.forEach((r, i) => {
+      const gone = i >= vals.length; r.classList.toggle("gone", gone); r.tabIndex = gone || per ? -1 : 0; if (gone) return;
+      const v = vals[i]; r.dataset.v = v; r.dataset.name = per ? names[i] : t.PF[i];
+      r.setAttribute("aria-label", `${r.dataset.name} ${v.toFixed(1)}%`);
+      r.querySelector(".lbl").textContent = names[i];
+      r.querySelector(".val").innerHTML = `${v.toFixed(1)}%<i>${mark(v)}</i>`;
+      const f = r.querySelector(".fill"); f.style.setProperty("--c", col(v)); f.style.width = (empty || !shown ? 0 : pct(v)) + "%";
+    });
+  }
+  function texts() {
+    const t = T[lang];
+    con.querySelectorAll("[data-t]").forEach(el => { if (typeof t[el.dataset.t] === "string") el.textContent = t[el.dataset.t]; });
+    input.placeholder = t.ph; setStatus(status.dataset.st);
+  }
+  function setStatus(st) { status.dataset.st = st; status.textContent = T[lang][st === "listen" ? "listen" : st === "talk" ? "talk" : "ready"];
+    face.classList.toggle("talk", st === "talk"); face.classList.toggle("listen", st === "listen"); }
+  function count(el, to, dec) { const t0 = performance.now(), d = reduce ? 1 : 1300;
+    (function step(t) { const p = Math.min(1, (t - t0) / d); el.textContent = (to * (1 - Math.pow(1 - p, 4))).toFixed(dec); if (p < 1) requestAnimationFrame(step); })(t0); }
+  function kpis() { counted = true; $("kRing").style.setProperty("--p", 0); requestAnimationFrame(() => $("kRing").style.setProperty("--p", 95.1)); count($("kOverall"), 95.1, 1); count($("kOn"), 10, 0); count($("kOff"), 11, 0); }
+
+  /* timers + chat */
+  const later = (fn, ms) => timers.push(setTimeout(fn, reduce ? Math.min(ms, 30) : ms));
+  function clearAll() { timers.forEach(clearTimeout); timers = []; }
+  function trim() { while (msgs.children.length > 3) msgs.firstElementChild.remove(); }
+  function ask(q, viaVoice) { trim(); msgs.insertAdjacentHTML("beforeend", `<div class="msg q">${viaVoice ? `<span class="via">🎙 ${T[lang].via}</span>` : ""}${q}</div>`); }
+  function answer(a, after, wait = 650) {
+    later(() => {
+      trim(); msgs.insertAdjacentHTML("beforeend", `<div class="msg a"><span class="typing"><i></i><i></i><i></i></span></div>`);
+      const bub = msgs.lastElementChild;
+      later(() => {
+        setStatus("talk");
+        if (reduce) { bub.innerHTML = a; setStatus("ready"); after && after(); return; }
+        const parts = a.split(/(<[^>]+>|\s+)/).filter(Boolean); let i = 0, out = "";
+        (function tick() { out += parts[i++] || ""; bub.innerHTML = out;
+          if (i < parts.length) timers.push(setTimeout(tick, /<|\s/.test(parts[i - 1]) ? 0 : 52));
+          else { setStatus("ready"); after && after(); } })();
+      }, wait);
+    }, 360);
+  }
+  function reset() {
+    clearAll(); rowsEl.classList.remove("focusing"); rows.forEach(r => r.classList.remove("focus"));
+    ["callout", "upload", "drill", "report"].forEach(id => $(id).classList.remove("on")); $("upload").classList.remove("drop");
+    $("cursor").classList.remove("on", "tap"); form.classList.remove("listening"); setStatus("ready");
+    document.querySelectorAll(".slide").forEach(x => x.classList.remove("on")); $("rpProg").style.width = "0"; $("rpOk").classList.remove("on");
+    document.querySelectorAll(".fmt").forEach(x => x.classList.remove("on")); $("upProg").style.width = "0";
+  }
+
+  /* chart actions */
+  function focusRow(i, note) {
+    rowsEl.classList.add("focusing"); rows.forEach((r, k) => r.classList.toggle("focus", k === i));
+    if (!note) return;
+    const c = $("callout"), cr = $("chart").getBoundingClientRect(), rr = rows[i].querySelector(".fill").getBoundingClientRect();
+    c.innerHTML = note; const x = lang === "ar" ? cr.right - rr.left - 24 : rr.right - cr.left - 24;
+    c.style.insetInlineStart = Math.max(8, Math.min(x, cr.width - 180)) + "px"; c.style.top = (rr.top - cr.top - 36) + "px"; c.classList.add("on");
+  }
+  function openDrill(i) {
+    const t = T[lang], ks = KV[i], off = ks.filter(v => v < 100).length;
+    $("drName").textContent = t.PF[i]; $("drVal").textContent = PV[i].toFixed(1) + "%";
+    $("drList").innerHTML = ks.map((v, k) => `<div class="dr-item"><span class="st ${cls(v)}">${mark(v)}</span><div style="min-width:0"><div class="n" title="${t.K[i][k]}">${t.K[i][k]}</div><span class="mb"><i style="width:${Math.min(100, v)}%;--c:${col(v)}"></i></span></div><span class="v">${v.toFixed(1)}%</span></div>`).join("");
+    $("drFoot").textContent = t.keyK(t.PF[i], off);
+    $("drill").classList.remove("on"); void $("drill").offsetWidth; $("drill").classList.add("on");
+  }
+  function moveCursor(el, then) {
+    const cur = $("cursor"), cr = $("chart").getBoundingClientRect(), r = el.getBoundingClientRect();
+    cur.style.transition = "none"; cur.style.left = (cr.width - 30) + "px"; cur.style.top = (cr.height - 20) + "px"; void cur.offsetWidth; cur.style.transition = "";
+    cur.classList.add("on");
+    later(() => { cur.style.left = (r.left - cr.left + r.width * .55) + "px"; cur.style.top = (r.top - cr.top + r.height / 2) + "px"; }, 60);
+    later(() => { cur.classList.add("tap"); }, 1050);
+    later(() => { cur.classList.remove("tap"); then && then(); }, 1350);
+    later(() => cur.classList.remove("on"), 2300);
+  }
+
+  /* the six tour steps */
+  const FLOWS = {
+    upload() {
+      const t = T[lang]; mode = "pillars"; shown = false; draw(true);
+      $("upHint").textContent = t.drop; $("upload").classList.add("on");
+      later(() => $("upload").classList.add("drop"), 500);
+      later(() => { $("upHint").textContent = t.reading; $("upProg").style.width = "100%"; }, 1200);
+      later(() => { $("upHint").textContent = t.found; }, 2800);
+      later(() => { $("upload").classList.remove("on", "drop"); shown = true; draw(); kpis(); answer(t.a_up, null, 300); }, 3500);
+    },
+    voice(q) {
+      const t = T[lang]; mode = "pillars"; draw();
+      form.classList.add("listening"); setStatus("listen");
+      later(() => { form.classList.remove("listening"); setStatus("ready"); ask(q || t.q_low, true);
+        answer(t.a_low, () => focusRow(5, `<bdi dir="ltr">−16.8</bdi> ${t.below}`)); }, reduce ? 0 : 1900);
+    },
+    drill() {
+      const t = T[lang]; mode = "pillars"; draw(); ask(t.q_drill);
+      moveCursor(rows[5], () => { openDrill(5); answer(t.a_drill, null, 400); });
+    },
+    per() { const t = T[lang]; mode = "periods"; draw(); ask(t.q_per); answer(t.a_per, () => { rowsEl.classList.add("focusing"); rows[3].classList.add("focus"); rows[0].classList.add("focus"); }); },
+    rep() {
+      const t = T[lang]; mode = "pillars"; draw(); ask(t.q_rep);
+      later(() => {
+        $("report").classList.add("on"); $("rpDesign").textContent = t.design;
+        document.querySelectorAll(".slide").forEach((x, i) => later(() => x.classList.add("on"), 250 + i * 260));
+        later(() => $("rpProg").style.width = "100%", 300);
+        const fm = [["pptx", 0], ["docx", 1300], ["pdf", 2600]];
+        fm.forEach(([f, d]) => later(() => { document.querySelectorAll(".fmt").forEach(x => x.classList.toggle("on", x.dataset.f === f)); $("rpName").textContent = `${t.rp}.${f}`; }, 200 + d));
+        later(() => $("rpOk").classList.add("on"), 3300);
+      }, 600);
+      answer(t.a_rep, null, 2200);
+    },
+    ar() { if (lang !== "ar") { setLang("ar", false); autoFlipped = true; } FLOWS.voice(); }
+  };
+  function run(key, fromAuto) {
+    if (fromAuto && autoFlipped && key !== "ar") { setLang("en", false); autoFlipped = false; }
+    reset(); steps.forEach(b => { const on = b.dataset.s === key; b.setAttribute("aria-pressed", on); b.classList.toggle("run", on && !!fromAuto); b.style.setProperty("--dwell", DW[key] + "ms"); });
+    if (!counted && key !== "upload") kpis();
+    FLOWS[key]();
+  }
+
+  /* autoplay walks through the tour until the visitor takes over */
+  function startAuto(delay) { stopAuto(); if (reduce) return;
+    auto = setTimeout(function step() { if (!paused && visible && !document.hidden) { const k = ORDER[autoIdx % ORDER.length]; autoIdx++; run(k, true); auto = setTimeout(step, DW[k]); } else auto = setTimeout(step, 800); }, delay); }
+  function stopAuto() { clearTimeout(auto); auto = null; steps.forEach(b => b.classList.remove("run")); }
+  function takeOver() { stopAuto(); autoFlipped = false; startAuto(30000); }
+  steps.forEach(b => b.addEventListener("click", () => { takeOver(); autoIdx = ORDER.indexOf(b.dataset.s) + 1; run(b.dataset.s); }));
+
+  /* your own question: a small matcher over the sample data (English and Arabic words) */
+  const PIL = [/gov|service|خدم|حكوم/i, /sustain|green|energy|استدام|طاقة/i, /digital|data|tech|it\b|بيانات|تقني|رقمي/i, /procure|tender|purchas|مشتري|مناقص/i, /financ|budget|revenue|cost|مالي|ميزاني|إيراد/i, /\bhr\b|human|staff|people|training|employee|موارد|بشري|موظف|تدريب/i];
+  function handle(q) {
+    const t = T[lang]; reset(); steps.forEach(b => b.setAttribute("aria-pressed", "false")); if (!counted) kpis();
+    if (/arabic|عرب/i.test(q) && lang !== "ar") { setLang("ar", false); ask(q); answer(T.ar.a_low, () => focusRow(5, `<bdi dir="ltr">−16.8</bdi> ${T.ar.below}`)); return; }
+    if (/english|انجليز|إنجليز/i.test(q) && lang !== "en") { setLang("en", false); ask(q); answer(T.en.a_low, () => focusRow(5, `<bdi dir="ltr">−16.8</bdi> ${T.en.below}`)); return; }
+    ask(q);
+    if (/upload|excel|file|import|xlsx|ملف|إكسل|اكسل|رفع/i.test(q)) { msgs.lastElementChild.remove(); return FLOWS.upload(); }
+    if (/report|pptx|powerpoint|word|pdf|export|slide|تقرير|شرائح|عرض/i.test(q)) { msgs.lastElementChild.remove(); return FLOWS.rep(); }
+    if (/period|month|quarter|annual|year|trend|compare|فتر|شهر|ربع|سنو|قارن/i.test(q)) { mode = "periods"; draw(); return answer(t.a_per, () => { rowsEl.classList.add("focusing"); rows[3].classList.add("focus"); rows[0].classList.add("focus"); }); }
+    if (/low|weak|worst|bottom|behind|attention|أقل|أضعف|متابعة/i.test(q)) { mode = "pillars"; draw(); return answer(t.a_low, () => focusRow(5, `<bdi dir="ltr">−16.8</bdi> ${t.below}`)); }
+    if (/high|best|top|lead|strong|أعلى|أفضل|الأقوى/i.test(q)) { mode = "pillars"; draw(); return answer(t.a_best, () => focusRow(0)); }
+    const i = PIL.findIndex(r => r.test(q));
+    if (i >= 0) { mode = "pillars"; draw(); focusRow(i); return answer(t.a_pil(t.PF[i]), () => openDrill(i), 400); }
+    answer(t.a_none);
+  }
+  form.addEventListener("submit", e => { e.preventDefault(); const q = input.value.trim(); if (!q) { input.focus(); return; } input.value = ""; takeOver(); handle(q.replace(/[<>&]/g, "")); });
+  $("micBtn").addEventListener("click", () => { takeOver(); reset(); steps.forEach(b => b.setAttribute("aria-pressed", b.dataset.s === "voice")); FLOWS.voice(); });
+  rows.forEach((r, i) => {
+    const go = () => { if (mode !== "pillars") return; takeOver(); reset(); steps.forEach(b => b.setAttribute("aria-pressed", "false")); focusRow(i); openDrill(i); };
+    r.addEventListener("click", go); r.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+  $("drX").addEventListener("click", () => { $("drill").classList.remove("on"); rowsEl.classList.remove("focusing"); rows.forEach(r => r.classList.remove("focus")); });
+
+  /* language: the whole console flips to Arabic, right to left */
+  function setLang(l, replay) {
+    lang = l; con.dir = l === "ar" ? "rtl" : "ltr"; con.lang = l;
+    con.querySelectorAll(".c-lang button").forEach(x => x.setAttribute("aria-pressed", x.dataset.l === l));
+    texts(); draw();
+    if (replay) { msgs.innerHTML = ""; const cur = steps.find(x => x.getAttribute("aria-pressed") === "true"); reset(); if (cur && cur.dataset.s !== "ar") FLOWS[cur.dataset.s](); else FLOWS.voice(); }
+  }
+  con.querySelectorAll(".c-lang button").forEach(b => b.addEventListener("click", () => { if (b.dataset.l === lang) return; takeOver(); setLang(b.dataset.l, true); }));
+
+  /* tooltip: full name and status for labels that are cut short */
+  const tip = document.createElement("div"); tip.className = "ctip"; document.body.appendChild(tip);
+  rows.forEach(r => {
+    r.addEventListener("pointerenter", () => { const v = +r.dataset.v, t = T[lang];
+      tip.innerHTML = `${r.dataset.name} · <b>${v.toFixed(1)}%</b><small>${v >= 100 ? t.tipOn : v >= 90 ? t.tipNear : t.tipOff}</small>`; tip.dir = con.dir; tip.classList.add("on"); });
+    r.addEventListener("pointermove", e => { tip.style.left = Math.min(e.clientX + 14, innerWidth - 270) + "px"; tip.style.top = (e.clientY + 16) + "px"; });
+    r.addEventListener("pointerleave", () => tip.classList.remove("on"));
+  });
+
+  /* light follows the pointer; the window tilts a little toward it (large screens, fine pointers) */
+  if (!reduce && matchMedia("(hover:hover) and (min-width:1021px)").matches) {
+    stage.addEventListener("pointermove", e => { const r = con.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      con.style.setProperty("--mx", x * 100 + "%"); con.style.setProperty("--my", y * 100 + "%");
+      con.style.transform = `rotateY(${-5 + (x - .5) * 6}deg) rotateX(${3 - (y - .5) * 4}deg)`; });
+    stage.addEventListener("pointerleave", () => con.style.transform = "");
+  }
+  con.addEventListener("pointerenter", () => paused = true);
+  con.addEventListener("pointerleave", () => paused = false);
+  input.addEventListener("focus", () => takeOver());
+
+  /* start when the console comes into view */
+  texts(); draw(true);
+  new IntersectionObserver(es => es.forEach(e => {
+    visible = e.isIntersecting;
+    if (visible && !con.dataset.started) { con.dataset.started = 1;
+      if (reduce) { draw(); kpis(); steps[1].setAttribute("aria-pressed", "true"); FLOWS.voice(); } else startAuto(900); }
+  }), { threshold: .3 }).observe(con);
+})();
 
 /* ticker: duplicate for a seamless loop */
 const track = document.getElementById("track"); track.innerHTML += track.innerHTML;
